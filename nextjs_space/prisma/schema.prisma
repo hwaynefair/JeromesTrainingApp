@@ -1,0 +1,156 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/video_learning_app/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  email         String?        @unique
+  emailVerified DateTime?
+  password      String?
+  image         String?
+  createdAt     DateTime       @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  uploadedVideos Video[]       @relation("VideoUploader")
+  progress      UserProgress[]
+  quizAttempts  QuizAttempt[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Video {
+  id                 String         @id @default(cuid())
+  title              String
+  description        String?        @db.Text
+  cloud_storage_path String
+  isPublic           Boolean        @default(true)
+  duration           Float?         // duration in seconds
+  uploadedById       String
+  processed          Boolean        @default(false)
+  processingError    String?        @db.Text
+  createdAt          DateTime       @default(now())
+  
+  uploadedBy         User           @relation("VideoUploader", fields: [uploadedById], references: [id], onDelete: Cascade)
+  transcript         Transcript?
+  chapters           Chapter[]
+  userProgress       UserProgress[]
+  
+  @@index([uploadedById])
+  @@index([processed])
+}
+
+model Transcript {
+  id        String   @id @default(cuid())
+  videoId   String   @unique
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model Chapter {
+  id           String         @id @default(cuid())
+  videoId      String
+  title        String
+  summary      String?        @db.Text
+  startTime    Float          // in seconds
+  endTime      Float          // in seconds
+  order        Int
+  createdAt    DateTime       @default(now())
+  
+  video        Video          @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  questions    Question[]
+  quizAttempts QuizAttempt[]
+  userProgress UserProgress[]
+  
+  @@index([videoId, order])
+}
+
+model Question {
+  id            String   @id @default(cuid())
+  chapterId     String
+  questionText  String   @db.Text
+  options       Json     // Array of 4 options: ["Option A", "Option B", "Option C", "Option D"]
+  correctAnswer Int      // Index 0-3 indicating which option is correct
+  order         Int
+  createdAt     DateTime @default(now())
+  
+  chapter       Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  
+  @@index([chapterId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  chapterId String
+  answers   Json     // Array of user's selected answer indices
+  score     Float    // Percentage score (0-100)
+  passed    Boolean  // true if score >= 90
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, chapterId])
+}
+
+model UserProgress {
+  id                String    @id @default(cuid())
+  userId            String
+  videoId           String
+  currentChapterId  String?
+  completed         Boolean   @default(false)
+  completedAt       DateTime?
+  lastAccessedAt    DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video             Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  currentChapter    Chapter?  @relation(fields: [currentChapterId], references: [id])
+  
+  @@unique([userId, videoId])
+  @@index([userId])
+  @@index([videoId])
+}

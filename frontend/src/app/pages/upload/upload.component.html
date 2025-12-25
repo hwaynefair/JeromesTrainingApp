@@ -1,0 +1,44 @@
+<div class="min-h-screen bg-slate-950 text-white">
+  <div class="mx-auto max-w-5xl px-6 py-14">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold">Upload video</h1>
+      <a class="text-sm text-slate-300 hover:text-white" routerLink="/">Back</a>
+    </div>
+    <div class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/60 p-8">
+      <div class="space-y-6">
+        <input
+          type="file"
+          accept="video/*"
+          (change)="onFileChange($event)"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm"
+        />
+        <input
+          type="text"
+          placeholder="Video title"
+          [(ngModel)]="title"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm"
+        />
+        <textarea
+          rows="4"
+          placeholder="Description"
+          [(ngModel)]="description"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm"
+        ></textarea>
+        <button
+          class="w-full rounded-lg bg-emerald-500 py-3 text-sm font-semibold text-slate-900 hover:bg-emerald-400 disabled:opacity-50"
+          (click)="handleUpload()"
+          [disabled]="!file || uploading"
+        >
+          Upload and process
+        </button>
+        <div *ngIf="uploading" class="space-y-2">
+          <div class="h-2 rounded-full bg-slate-800">
+            <div class="h-2 rounded-full bg-emerald-400" [style.width.%]="progress"></div>
+          </div>
+          <p class="text-sm text-slate-300">{{ status }}</p>
+        </div>
+        <p *ngIf="!uploading && status" class="text-sm text-slate-300">{{ status }}</p>
+      </div>
+    </div>
+  </div>
+</div>

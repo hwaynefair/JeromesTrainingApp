@@ -1,0 +1,132 @@
+// Prisma schema for local SQLite development.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String          @id @default(cuid())
+  name       String?
+  email      String          @unique
+  password   String?
+  createdAt  DateTime        @default(now())
+
+  accounts   OAuthAccount[]
+  videos     Video[]
+  progress   UserProgress[]
+  attempts   QuizAttempt[]
+}
+
+model OAuthAccount {
+  id                 String   @id @default(cuid())
+  userId             String
+  provider           String
+  providerAccountId  String
+  createdAt          DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Video {
+  id               String      @id @default(cuid())
+  title            String
+  description      String?
+  cloudStoragePath String
+  isPublic         Boolean     @default(true)
+  duration         Float?
+  uploadedById     String
+  processed        Boolean     @default(false)
+  processingError  String?
+  createdAt        DateTime    @default(now())
+
+  uploadedBy   User          @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  transcript   Transcript?
+  chapters     Chapter[]
+  userProgress UserProgress[]
+
+  @@index([uploadedById])
+  @@index([processed])
+}
+
+model Transcript {
+  id        String   @id @default(cuid())
+  videoId   String   @unique
+  content   String
+  createdAt DateTime @default(now())
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+model Chapter {
+  id        String      @id @default(cuid())
+  videoId   String
+  title     String
+  summary   String?
+  startTime Float
+  endTime   Float
+  order     Int
+  createdAt DateTime    @default(now())
+
+  video        Video        @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  questions    Question[]
+  quizAttempts QuizAttempt[]
+  userProgress UserProgress[]
+
+  @@index([videoId, order])
+}
+
+model Question {
+  id           String   @id @default(cuid())
+  chapterId    String
+  questionText String
+  options      String
+  correctAnswer Int
+  order        Int
+  createdAt    DateTime @default(now())
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  chapterId String
+  answers   String
+  score     Float
+  passed    Boolean
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([userId, chapterId])
+}
+
+model UserProgress {
+  id               String    @id @default(cuid())
+  userId           String
+  videoId          String
+  currentChapterId String?
+  completed        Boolean   @default(false)
+  completedAt      DateTime?
+  lastAccessedAt   DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video          Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  currentChapter Chapter? @relation(fields: [currentChapterId], references: [id])
+
+  @@unique([userId, videoId])
+  @@index([userId])
+  @@index([videoId])
+}

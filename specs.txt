@@ -1,0 +1,11 @@
+An interactive instructional video learning platform that uses AI to automatically analyze uploaded
+videos, detect logical chapter boundaries, generate chapter-specific quizzes, and issue certificates of
+completion.
+1.2 Core Functionality
+Users upload instructional videos (5-10 minutes recommended)
+AI transcribes video audio content
+AI detects logical chapter boundaries based on content analysis
+AI generates multiple-choice quiz questions for each chapter
+Custom video player stops at chapter boundaries
+Users must score 90% or above on chapter quizzes to proceed
+Certificate of completion is issued upon finishing all chapters

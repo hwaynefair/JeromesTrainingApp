@@ -1,0 +1,22 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+  <div class="mx-auto max-w-5xl px-6 py-16">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold">Certificate</h1>
+      <a class="text-sm text-slate-300 hover:text-white" routerLink="/">Home</a>
+    </div>
+    <div *ngIf="loading" class="mt-10 text-slate-300">Loading certificate...</div>
+    <div *ngIf="!loading && video" class="mt-10 rounded-3xl border border-slate-700 bg-slate-900/70 p-10">
+      <p class="text-sm uppercase tracking-[0.3em] text-slate-400">Certificate of completion</p>
+      <h2 class="mt-6 text-3xl font-bold text-white">{{ video.title }}</h2>
+      <p class="mt-4 text-slate-300">
+        This certifies successful completion of all chapters with a minimum score of 90%.
+      </p>
+      <p *ngIf="progress?.completedAt" class="mt-8 text-sm text-slate-400">
+        Completed on {{ progress?.completedAt | date: "longDate" }}
+      </p>
+      <p *ngIf="!progress?.completedAt" class="mt-8 text-sm text-amber-300">
+        Certificate unavailable until the course is completed.
+      </p>
+    </div>
+  </div>
+</div>
